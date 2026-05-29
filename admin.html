@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>特戰英豪交易&交流群 後台</title>
+<style>
+  :root{
+    --bg:#0d0f14; --surface:#161b25; --card:#1e2535;
+    --border:#2a3347; --accent:#f0b429; --accent2:#e05c2a;
+    --text:#e8eaf0; --muted:#7a8499; --green:#22c55e; --red:#ef4444; --blue:#3b82f6; --orange:#f97316;
+    --font:'Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh}
+
+  /* ── LOGIN ── */
+  #loginScreen{
+    display:flex;align-items:center;justify-content:center;min-height:100vh;
+    background:radial-gradient(ellipse at 50% 30%,#1a2340 0%,var(--bg) 70%);
+  }
+  .login-box{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    padding:48px 40px;width:360px;text-align:center;
+    box-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .login-logo{font-size:2.4rem;margin-bottom:8px}
+  .login-title{font-size:1.3rem;font-weight:700;color:var(--accent);margin-bottom:4px}
+  .login-sub{font-size:.85rem;color:var(--muted);margin-bottom:28px}
+  .login-box input{
+    width:100%;padding:12px 16px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:1rem;margin-bottom:14px;outline:none;
+    transition:border-color .2s;
+  }
+  .login-box input:focus{border-color:var(--accent)}
+  .btn-login{
+    width:100%;padding:13px;border-radius:8px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:1rem;font-weight:700;letter-spacing:.5px;
+    transition:opacity .2s;
+  }
+  .btn-login:hover{opacity:.88}
+  .login-err{color:var(--red);font-size:.85rem;margin-top:10px;display:none}
+
+  /* ── ADMIN SHELL ── */
+  #adminApp{display:none}
+  .top-bar{
+    background:var(--surface);border-bottom:1px solid var(--border);
+    padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:100;
+  }
+  .top-bar-left{display:flex;align-items:center;gap:12px}
+  .top-logo{font-size:1.4rem}
+  .top-title{font-weight:700;font-size:1rem;color:var(--accent)}
+  .top-sub{font-size:.78rem;color:var(--muted)}
+  .btn-logout{
+    padding:6px 14px;border-radius:6px;border:1px solid var(--border);
+    background:transparent;color:var(--muted);font-size:.82rem;cursor:pointer;
+    transition:all .2s;
+  }
+  .btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+  .main{padding:24px;max-width:1100px;margin:0 auto}
+
+  /* ── STATS ── */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px}
+  .stat-card{
+    background:var(--card);border:1px solid var(--border);border-radius:12px;
+    padding:18px 20px;
+  }
+  .stat-label{font-size:.78rem;color:var(--muted);margin-bottom:6px}
+  .stat-val{font-size:1.8rem;font-weight:800;color:var(--accent)}
+
+  /* ── TOOLBAR ── */
+  .toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px;flex-wrap:wrap}
+  .toolbar-left{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-add{
+    padding:10px 20px;border-radius:8px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:6px;
+    transition:opacity .2s;
+  }
+  .btn-add:hover{opacity:.85}
+  .filter-select{
+    padding:9px 14px;border-radius:8px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);font-size:.88rem;cursor:pointer;outline:none;
+  }
+  .search-input{
+    padding:9px 14px;border-radius:8px;border:1px solid var(--border);
+    background:var(--card);color:var(--text);font-size:.88rem;outline:none;
+    width:220px;transition:border-color .2s;
+  }
+  .search-input:focus{border-color:var(--accent)}
+
+  /* ── TABLE ── */
+  .table-wrap{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  thead th{
+    background:var(--surface);padding:13px 16px;text-align:left;
+    font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;
+    border-bottom:1px solid var(--border);white-space:nowrap;
+  }
+  tbody tr{border-bottom:1px solid var(--border);transition:background .15s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:rgba(255,255,255,.03)}
+  td{padding:13px 16px;font-size:.88rem;vertical-align:middle}
+  .td-img img{width:52px;height:38px;border-radius:6px;object-fit:cover;background:#222}
+  .td-img .no-img{
+    width:52px;height:38px;border-radius:6px;background:var(--surface);
+    display:flex;align-items:center;justify-content:center;font-size:1.2rem;
+  }
+  .td-title{max-width:200px}
+  .td-title .acc-title{font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .td-title .acc-id{font-size:.75rem;color:var(--muted);margin-top:2px}
+  .rank-badge{
+    display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:700;
+  }
+  .rank-iron{background:#4a4a4a;color:#ccc}
+  .rank-bronze{background:#7c4b2a;color:#f5c99a}
+  .rank-silver{background:#4a5568;color:#cbd5e0}
+  .rank-gold{background:#7a5c00;color:#ffd700}
+  .rank-platinum{background:#1a4a4a;color:#81e6d9}
+  .rank-diamond{background:#1a2a5e;color:#90cdf4}
+  .rank-ascendant{background:#1a3a2a;color:#68d391}
+  .rank-immortal{background:#4a1a3a;color:#f687b3}
+  .rank-radiant{background:#4a3a00;color:#fef08a}
+  .rank-unranked{background:#2d3748;color:#a0aec0}
+
+  .status-badge{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+    border-radius:20px;font-size:.75rem;font-weight:600;
+  }
+  .status-available{background:rgba(34,197,94,.15);color:var(--green)}
+  .status-reserved{background:rgba(249,115,22,.15);color:var(--orange)}
+  .status-sold{background:rgba(239,68,68,.12);color:var(--red)}
+
+  .td-price{font-weight:700;color:var(--accent);white-space:nowrap}
+  .td-actions{white-space:nowrap}
+  .btn-edit,.btn-del,.btn-status{
+    padding:5px 11px;border-radius:6px;border:none;cursor:pointer;
+    font-size:.78rem;font-weight:600;margin-right:5px;transition:opacity .2s;
+  }
+  .btn-edit{background:rgba(59,130,246,.2);color:var(--blue)}
+  .btn-edit:hover{background:rgba(59,130,246,.35)}
+  .btn-del{background:rgba(239,68,68,.15);color:var(--red)}
+  .btn-del:hover{background:rgba(239,68,68,.3)}
+  .btn-status{background:rgba(240,180,41,.15);color:var(--accent)}
+  .btn-status:hover{background:rgba(240,180,41,.28)}
+
+  /* ── MODAL ── */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);
+    z-index:500;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-overlay.open{display:flex}
+  .modal{
+    background:var(--card);border:1px solid var(--border);border-radius:16px;
+    width:100%;max-width:620px;max-height:90vh;overflow-y:auto;
+    box-shadow:0 32px 80px rgba(0,0,0,.7);
+  }
+  .modal-header{
+    padding:22px 24px 16px;border-bottom:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;background:var(--card);z-index:1;
+  }
+  .modal-title{font-size:1.1rem;font-weight:700;color:var(--accent)}
+  .modal-close{
+    background:none;border:none;color:var(--muted);font-size:1.4rem;
+    cursor:pointer;line-height:1;padding:0 4px;
+  }
+  .modal-close:hover{color:var(--text)}
+  .modal-body{padding:20px 24px}
+  .form-row{margin-bottom:16px}
+  .form-row label{display:block;font-size:.8rem;color:var(--muted);margin-bottom:6px;font-weight:600}
+  .form-row input,.form-row select,.form-row textarea{
+    width:100%;padding:10px 14px;border-radius:8px;border:1px solid var(--border);
+    background:var(--surface);color:var(--text);font-size:.9rem;outline:none;
+    transition:border-color .2s;font-family:inherit;
+  }
+  .form-row input:focus,.form-row select:focus,.form-row textarea:focus{border-color:var(--accent)}
+  .form-row textarea{resize:vertical;min-height:80px}
+  .form-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .modal-footer{
+    padding:16px 24px 22px;border-top:1px solid var(--border);
+    display:flex;justify-content:flex-end;gap:10px;
+    position:sticky;bottom:0;background:var(--card);
+  }
+  .btn-cancel{
+    padding:10px 20px;border-radius:8px;border:1px solid var(--border);
+    background:transparent;color:var(--muted);font-size:.9rem;cursor:pointer;
+    transition:all .2s;
+  }
+  .btn-cancel:hover{border-color:var(--text);color:var(--text)}
+  .btn-save{
+    padding:10px 24px;border-radius:8px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#fff;font-size:.9rem;font-weight:700;transition:opacity .2s;
+  }
+  .btn-save:hover{opacity:.85}
+
+  /* ── TOAST ── */
+  #toast{
+    position:fixed;bottom:28px;right:28px;z-index:9999;
+    background:var(--green);color:#fff;padding:12px 20px;border-radius:10px;
+    font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;
+    transition:opacity .3s;box-shadow:0 8px 24px rgba(0,0,0,.4);
+  }
+  #toast.show{opacity:1}
+  #toast.err{background:var(--red)}
+
+  /* ── SAVE BANNER ── */
+  #saveBanner{
+    display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;
+    padding:14px 24px;z-index:999;box-shadow:0 12px 40px rgba(0,0,0,.5);
+    display:none;align-items:center;gap:14px;
+  }
+  #saveBanner.show{display:flex}
+  #saveBanner span{font-size:.9rem;color:var(--muted)}
+  .btn-publish{
+    padding:9px 20px;border-radius:8px;border:none;cursor:pointer;
+    background:linear-gradient(135deg,var(--green),#16a34a);
+    color:#fff;font-size:.88rem;font-weight:700;transition:opacity .2s;
+  }
+  .btn-publish:hover{opacity:.85}
+
+  @media(max-width:700px){
+    .stats{grid-template-columns:1fr 1fr}
+    .form-2col,.form-3col{grid-template-columns:1fr}
+    .search-input{width:100%}
+    td:nth-child(5),th:nth-child(5){display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN SCREEN ══ -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">⚔️</div>
+    <div class="login-title">特戰英豪交易&amp;交流群</div>
+    <div class="login-sub">請輸入管理員密碼登入</div>
+    <input type="password" id="pwInput" placeholder="輸入密碼" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="btn-login" onclick="doLogin()">登入後台</button>
+    <div class="login-err" id="loginErr">密碼錯誤，請再試一次</div>
+  </div>
+</div>
+
+<!-- ══ ADMIN APP ══ -->
+<div id="adminApp">
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <span class="top-logo">⚔️</span>
+      <div>
+        <div class="top-title">特戰英豪交易&amp;交流群</div>
+        <div class="top-sub">後台管理 · Google Sheets 共用</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <a href="index.html" target="_blank" style="color:var(--muted);font-size:.82rem;text-decoration:none">🔗 前台預覽</a>
+      <button class="btn-logout" onclick="doLogout()">登出</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- Stats -->
+    <div class="stats" id="statsBar"></div>
+
+    <!-- Google Sheets 入口 -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:24px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px">
+        <div>
+          <div style="font-size:1rem;font-weight:700;margin-bottom:6px">📊 Google Sheets 帳號資料表</div>
+          <div style="font-size:.85rem;color:var(--muted);line-height:1.6">
+            所有員工在這份 Sheet 新增、修改、下架帳號，前台網站會自動同步顯示。<br/>
+            <span style="color:var(--accent)">亮點欄位請用 <code style="background:#1e2535;padding:1px 5px;border-radius:3px">|</code> 分隔，例如：<code style="background:#1e2535;padding:1px 5px;border-radius:3px">限定造型 × 12|世界賽限定 × 3</code></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a href="https://docs.google.com/spreadsheets/d/1WP4cAunCOVlwW878X3HvaosqYKevnyOrKs2XhgmZWUw/edit" target="_blank"
+             style="padding:10px 20px;border-radius:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px">
+            ✏️ 開啟 Google Sheet 編輯
+          </a>
+          <button onclick="refreshPreview()" style="padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.88rem;cursor:pointer">
+            🔄 重新整理預覽
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 欄位說明 -->
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px;margin-bottom:24px">
+      <div style="font-size:.9rem;font-weight:700;margin-bottom:14px;color:var(--accent)">📋 Sheet 欄位說明（第一行標題請完全一致）</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:.82rem">
+          <thead>
+            <tr style="background:var(--surface)">
+              <th style="padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);color:var(--muted)">欄位名稱</th>
+              <th style="padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);color:var(--muted)">說明</th>
+              <th style="padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);color:var(--muted)">範例</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">id</td><td style="padding:8px 12px;color:var(--muted)">唯一帳號編號</td><td style="padding:8px 12px">MT-007</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">rank</td><td style="padding:8px 12px;color:var(--muted)">英文段位</td><td style="padding:8px 12px">diamond / platinum / gold / silver / bronze / iron / radiant / immortal / ascendant / unranked</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">rankLabel</td><td style="padding:8px 12px;color:var(--muted)">中文段位名</td><td style="padding:8px 12px">鑽石</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">status</td><td style="padding:8px 12px;color:var(--muted)">販售狀態</td><td style="padding:8px 12px">available（販售中）/ reserved（保留中）/ sold（已售出）</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">title</td><td style="padding:8px 12px;color:var(--muted)">卡片標題</td><td style="padding:8px 12px">鑽石 II｜120 造型｜世界賽限定</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">img</td><td style="padding:8px 12px;color:var(--muted)">圖片網址（可空）</td><td style="padding:8px 12px">https://i.imgur.com/xxx.jpg</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">level</td><td style="padding:8px 12px;color:var(--muted)">等級說明</td><td style="padding:8px 12px">等級 280 · 段位：鑽石 II</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">skins</td><td style="padding:8px 12px;color:var(--muted)">造型數量（數字）</td><td style="padding:8px 12px">120</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">champs</td><td style="padding:8px 12px;color:var(--muted)">英雄數量（數字）</td><td style="padding:8px 12px">145</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">price</td><td style="padding:8px 12px;color:var(--muted)">售價（數字，NT$）</td><td style="padding:8px 12px">3800</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">highlights</td><td style="padding:8px 12px;color:var(--muted)">亮點標籤，用 | 分隔</td><td style="padding:8px 12px">限定造型 × 12|世界大賽限定 × 3|傳說級造型 × 8</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:8px 12px;color:var(--accent);font-weight:700">desc</td><td style="padding:8px 12px;color:var(--muted)">卡片簡短描述</td><td style="padding:8px 12px">高等級鑽石帳號，擁有大量限定造型…</td></tr>
+            <tr><td style="padding:8px 12px;color:var(--accent);font-weight:700">detail</td><td style="padding:8px 12px;color:var(--muted)">詳細說明，換行用 \n</td><td style="padding:8px 12px">✦ 帳號等級 280\n✦ 120 套造型…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 即時預覽 -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div style="font-size:.9rem;font-weight:700">👁️ 即時預覽（從 Google Sheets 讀取）</div>
+      <div id="lastRefresh" style="font-size:.78rem;color:var(--muted)"></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <select class="filter-select" id="filterStatus" onchange="renderTable()">
+          <option value="all">全部狀態</option>
+          <option value="available">販售中</option>
+          <option value="reserved">保留中</option>
+          <option value="sold">已售出</option>
+        </select>
+        <select class="filter-select" id="filterRank" onchange="renderTable()">
+          <option value="all">全部段位</option>
+          <option value="radiant">輝煌</option>
+          <option value="immortal">永恆</option>
+          <option value="ascendant">超凡</option>
+          <option value="diamond">鑽石</option>
+          <option value="platinum">白金</option>
+          <option value="gold">黃金</option>
+          <option value="silver">白銀</option>
+          <option value="bronze">青銅</option>
+          <option value="iron">鐵牌</option>
+          <option value="unranked">未定級</option>
+        </select>
+      </div>
+      <input class="search-input" id="adminSearch" placeholder="搜尋帳號…" oninput="renderTable()"/>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>圖片</th>
+            <th>帳號標題</th>
+            <th>段位</th>
+            <th>狀態</th>
+            <th>造型/英雄</th>
+            <th>售價</th>
+          </tr>
+        </thead>
+        <tbody id="accountTable"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">載入中…</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+// ── PASSWORD ──
+const ADMIN_PASS = "Owen123456789";
+
+function doLogin(){
+  const v = document.getElementById("pwInput").value;
+  if(v === ADMIN_PASS){
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("adminApp").style.display = "block";
+    init();
+  } else {
+    document.getElementById("loginErr").style.display = "block";
+    document.getElementById("pwInput").value = "";
+  }
+}
+function doLogout(){
+  document.getElementById("loginScreen").style.display = "flex";
+  document.getElementById("adminApp").style.display = "none";
+  document.getElementById("pwInput").value = "";
+}
+document.getElementById("pwInput").addEventListener("keydown", e => {
+  if(e.key === "Enter") doLogin();
+});
+
+// ── GOOGLE SHEETS ──
+const SHEET_ID = "1WP4cAunCOVlwW878X3HvaosqYKevnyOrKs2XhgmZWUw";
+const SHEET_CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=Sheet1`;
+
+let accounts = [];
+
+function parseCSV(csv){
+  const lines = csv.trim().split("\n");
+  if(lines.length < 2) return [];
+  const headers = lines[0].split(",").map(h => h.replace(/^"|"$/g,"").trim());
+  return lines.slice(1).map(line => {
+    const cols = [];
+    let cur = "", inQ = false;
+    for(let i=0;i<line.length;i++){
+      const c = line[i];
+      if(c==='"'){ inQ=!inQ; continue; }
+      if(c===',' && !inQ){ cols.push(cur); cur=""; continue; }
+      cur += c;
+    }
+    cols.push(cur);
+    const obj = {};
+    headers.forEach((h,i) => obj[h] = (cols[i]||"").trim());
+    obj.skins  = parseInt(obj.skins)||0;
+    obj.champs = parseInt(obj.champs)||0;
+    obj.price  = parseInt(obj.price)||0;
+    obj.highlights = obj.highlights ? obj.highlights.split("|").map(s=>s.trim()).filter(Boolean) : [];
+    obj.detail = (obj.detail||"").replace(/\\n/g,"\n");
+    return obj;
+  }).filter(o => o.id && o.title);
+}
+
+async function loadAccounts(){
+  try{
+    const r = await fetch(SHEET_CSV_URL + "&t=" + Date.now());
+    const csv = await r.text();
+    accounts = parseCSV(csv);
+    const now = new Date().toLocaleTimeString("zh-TW");
+    const el = document.getElementById("lastRefresh");
+    if(el) el.textContent = `最後更新：${now}（共 ${accounts.length} 筆）`;
+  } catch(e){
+    accounts = [];
+    const el = document.getElementById("lastRefresh");
+    if(el) el.textContent = "⚠️ 無法讀取 Google Sheets，請確認已公開共用";
+  }
+}
+
+async function refreshPreview(){
+  const el = document.getElementById("lastRefresh");
+  if(el) el.textContent = "載入中…";
+  await loadAccounts();
+  renderStats();
+  renderTable();
+  showToast("✅ 已從 Google Sheets 重新整理");
+}
+
+async function init(){
+  await loadAccounts();
+  renderStats();
+  renderTable();
+}
+
+// ── STATS ──
+function renderStats(){
+  const total = accounts.length;
+  const avail = accounts.filter(a=>a.status==="available").length;
+  const sold  = accounts.filter(a=>a.status==="sold").length;
+  const rsv   = accounts.filter(a=>a.status==="reserved").length;
+  document.getElementById("statsBar").innerHTML = `
+    <div class="stat-card"><div class="stat-label">總帳號數</div><div class="stat-val">${total}</div></div>
+    <div class="stat-card"><div class="stat-label">販售中</div><div class="stat-val" style="color:var(--green)">${avail}</div></div>
+    <div class="stat-card"><div class="stat-label">保留中</div><div class="stat-val" style="color:var(--orange)">${rsv}</div></div>
+    <div class="stat-card"><div class="stat-label">已售出</div><div class="stat-val" style="color:var(--red)">${sold}</div></div>
+  `;
+}
+
+// ── TABLE ──
+const rankMap = {
+  iron:"rank-iron", bronze:"rank-bronze", silver:"rank-silver",
+  gold:"rank-gold", platinum:"rank-platinum", diamond:"rank-diamond",
+  ascendant:"rank-ascendant", immortal:"rank-immortal", radiant:"rank-radiant",
+  unranked:"rank-unranked"
+};
+const statusLabel = {available:"販售中", reserved:"保留中", sold:"已售出"};
+const statusClass = {available:"status-available", reserved:"status-reserved", sold:"status-sold"};
+const statusDot   = {available:"🟢", reserved:"🟡", sold:"🔴"};
+
+function renderTable(){
+  const filterSt = document.getElementById("filterStatus").value;
+  const filterRk = document.getElementById("filterRank").value;
+  const kw = document.getElementById("adminSearch").value.toLowerCase();
+  const tbody = document.getElementById("accountTable");
+
+  const list = accounts.filter(a => {
+    if(filterSt !== "all" && a.status !== filterSt) return false;
+    if(filterRk !== "all" && a.rank !== filterRk) return false;
+    if(kw && !a.title.toLowerCase().includes(kw) && !(a.id||"").toLowerCase().includes(kw)) return false;
+    return true;
+  });
+
+  if(!list.length){
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:32px">沒有符合條件的帳號（請先在 Google Sheets 填入資料）</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(a => `
+    <tr>
+      <td class="td-img">
+        ${a.img ? `<img src="${a.img}" alt=""/>` : `<div class="no-img">🎮</div>`}
+      </td>
+      <td class="td-title">
+        <div class="acc-title">${a.title}</div>
+        <div class="acc-id">${a.id}</div>
+      </td>
+      <td><span class="rank-badge ${rankMap[a.rank]||'rank-unranked'}">${a.rankLabel||a.rank}</span></td>
+      <td><span class="status-badge ${statusClass[a.status]||'status-available'}">${statusDot[a.status]||'🟢'} ${statusLabel[a.status]||a.status}</span></td>
+      <td style="color:var(--muted);font-size:.82rem">${a.skins} 造型 / ${a.champs} 英雄</td>
+      <td class="td-price">NT$ ${(a.price||0).toLocaleString()}</td>
+    </tr>
+  `).join("");
+}
+
+// ── TOAST ──
+function showToast(msg, type="ok"){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "show" + (type==="err"?" err":"");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.className="" }, 2800);
+}
+</script>
+</body>
+</html>
